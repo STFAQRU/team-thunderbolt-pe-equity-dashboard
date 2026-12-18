@@ -1,42 +1,39 @@
-# Show Access Gaps on the Dashboard — Readable Implementation View
-
-Task: proj/TS5320 — Show access gaps on the dashboard
+## Dashboard view (readable) — simulated aggregate sample
+Badge: Simulated aggregate sample data — no individual students
+Heading: Who gets space, kit, time and a turn to lead?
+Intro: A teacher-facing equity check for PE. It compares girls and boys, grade by grade, on playground space, equipment, active time, leadership roles and competition places — then turns every gap into one practical action to try next.
+Sample: 16 observed PE periods across Grades 6–9 (384 students counted in aggregate). Gaps are in percentage points.
 Live prototype: https://muse.ai/s/pe-equity-check-dashboard-gq6xkxnpxxtk1k/apDS0lh3iN9FTurJkR5fLjFvU0AihWL-Jq5LQ7iFIJk
-Implementation file: pe-equity-check-dashboard.html
-Data: simulated aggregate records, Grades 6–9, girls vs boys. No student names, IDs, photos, or individual scores. Groups under 5 suppressed.
 
-## How to read this dashboard
-- Each card, chart, and table row names the measure; charts and the table also name the grade.
-- Values compare girls' and boys' shares against a 50% equal-share benchmark.
-- The gap is shown in percentage points with a severity word (for example, large/moderate).
-- A difference shows where to look closer; it does not prove why the difference happened.
-- Students are never named or ranked; only group aggregates are compared.
-- Understandable without colour alone: girls use solid bars, boys use striped bars, and every bar/card/table cell is labelled in words with percentages and gap numbers.
+### Gap cards (Grades 6–9 overall)
+| Measure | Unit | Girls | Boys | Gap | Severity |
+|---|---|---:|---:|---:|---|
+| Playground space | Share of main-court area | 35.5% | 64.5% | 29 pts | Large gap |
+| Equipment access | Share of equipment sets in use | 38% | 62% | 24 pts | Large gap |
+| Activity time | % of period actively moving | 54.8% | 69.5% | 14.8 pts | Moderate gap |
+| Leadership roles | Share of captain / referee / demo roles | 31.3% | 68.8% | 37.5 pts | Large gap |
+| Competitions | Share of competition entries / places | 36% | 64% | 28 pts | Large gap |
 
-## Five measures compared by grade and gender
-| Measure | What is compared | Overall gap |
-|---|---|---:|
-| Playground space | Share of main-court/playground space used | 29 points |
-| Equipment | Equipment sets actually in use mid-period | 24 points |
-| Activity time | Share/minutes of period actively moving | 14.8 points |
-| Leadership | Share of captain/referee/scorer/demo roles | 37.5 points |
-| Competitions | Share of competition entries/places | 28 points |
+### How to read this dashboard
+1. Every view names its measure and grade. Cards summarise Grades 6–9 overall; the chart and table break each measure down grade by grade.
+2. Solid bars are girls, striped bars are boys — and every bar and row is also labelled in words with its percentage, so nothing depends on colour alone. On share measures, the dashed line marks an equal 50% share.
+3. The gap is in percentage points (for example, 70% minus 30% is a 40-point gap), with a severity word — large, moderate or small — beside it.
+4. A difference is a prompt to look closer, not proof of its cause. These are simulated group totals only: students are never named or ranked.
 
-## Competitions by grade (simulated)
-| Grade | Girls | Boys | Gap |
-|---|---:|---:|---:|
-| Grade 6 | 42% | 58% | 16 points |
-| Grade 7 | 38% | 62% | 24 points |
-| Grade 8 | 34% | 66% | 32 points |
-| Grade 9 | 30% | 70% | 40 points |
-| Overall | 36% | 64% | 28 points |
+### Chart labels
+- Measure selector: Playground space | Equipment access | Activity time | Leadership roles | Competitions
+- Legend: Girls (solid) | Boys (striped)
+- Title pattern: “<Measure> by grade — girls vs boys”
+- Axis: 0% 25% 50% 75% 100%; dashed “Equal share (50%)” line on share measures (space, equipment, leadership, competitions)
+- Each grade row labels Grade, Girls %, Boys %, and gap in points.
 
-## Views in the implementation
-- Gap cards: one per measure with girls vs boys values, gap points, and severity word.
-- Switchable chart: choose any of the five measures; bars are labelled by grade and gender with percentages, plus a 50% equal-share line.
-- Full table: every measure by grade with girls value, boys value, gap, and severity.
-- Plain-language “What this shows” summary and “How to read this dashboard” guide.
-- CSV download of the simulated aggregate table; reset to sample data.
+### All measures by grade — girls vs boys (simulated aggregate sample)
+| Grade | Playground space | Equipment access | Activity time | Leadership roles | Competitions |
+|---|---|---|---|---|---|
+| Grade 6 (48 girls, 52 boys, 4 periods) | Girls 42% Boys 58% · 16 pts Moderate | Girls 44% Boys 56% · 12 pts Moderate | Girls 64% Boys 72% · 8 pts Small | Girls 38% Boys 62% · 24 pts Large | Girls 42% Boys 58% · 16 pts Moderate |
+| Grade 7 (46 girls, 54 boys, 4 periods) | Girls 38% Boys 62% · 24 pts Large | Girls 40% Boys 60% · 20 pts Large | Girls 58% Boys 71% · 13 pts Moderate | Girls 34% Boys 66% · 32 pts Large | Girls 38% Boys 62% · 24 pts Large |
+| Grade 8 (44 girls, 50 boys, 4 periods) | Girls 33% Boys 67% · 34 pts Large | Girls 36% Boys 64% · 28 pts Large | Girls 51% Boys 69% · 18 pts Moderate | Girls 29% Boys 71% · 42 pts Large | Girls 34% Boys 66% · 32 pts Large |
+| Grade 9 (42 girls, 48 boys, 4 periods) | Girls 29% Boys 71% · 42 pts Large | Girls 32% Boys 68% · 36 pts Large | Girls 46% Boys 66% · 20 pts Large | Girls 24% Boys 76% · 52 pts Large | Girls 30% Boys 70% · 40 pts Large |
 
-## Done-when check
-The dashboard compares simulated records by grade and gender across all five measures, with labels explaining what each comparison shows: yes.
+### What this shows
+Girls are lower on every measure in this simulated sample, and each gap is larger in Grade 9 than Grade 6. Largest overall gap: leadership roles, 37.5 points. A gap like this shows where to look closer; on its own it does not prove why the difference happens.
