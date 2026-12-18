@@ -1,5 +1,7 @@
 # Team Thunderbolt PE Equity Check Dashboard
 
+> **Reviewer view: see [ACTIONS.md](ACTIONS.md) for measure-linked action rules, teacher prompts, and teacher-review properties.**
+
 A teacher-facing equity check for physical education (Grades 1 to 10), built by Team Thunderbolt. Teachers can record or view simulated, aggregate information by grade and gender covering playground space, equipment, activity time, and leadership roles, see where access gaps appear, and connect each gap to a practical action.
 
 ## Live prototype
