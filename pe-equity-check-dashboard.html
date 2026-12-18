@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>PE Equity Check Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#edf3ef; --surface:#ffffff; --surface2:#f4f8f5; --ink:#14261e; --muted:#52665c;
+  --line:#d3e0d7; --court:#145c40; --court2:#0d4230; --chalk:#eaf5ee;
+  --girls:#0b7d8c; --girls-soft:#dff2f4; --boys:#d96c22; --boys-soft:#fdeadd;
+  --warn:#b3261e; --warn-soft:#fdeceb; --ok:#177245; --ok-soft:#e2f3e8;
+  --amber:#9a6206; --amber-soft:#fdf0d3; --radius:18px;
+  --shadow:0 10px 28px rgba(20,60,44,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c1712; --surface:#14231b; --surface2:#182a20; --ink:#ecf5ef; --muted:#a9bdb1;
+    --line:#2a4034; --court:#1a6b4b; --court2:#123f2f; --chalk:#eaf5ee;
+    --girls:#38b8c7; --girls-soft:#12343b; --boys:#f08a3c; --boys-soft:#3b2717;
+    --warn:#ff9a92; --warn-soft:#3d1d1b; --ok:#6fd69b; --ok-soft:#173527;
+    --amber:#f2c66d; --amber-soft:#382d15; --shadow:0 10px 28px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;line-height:1.5;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--girls);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 56px}
+
+/* Hero — a PE court */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--court),var(--court2));
+  color:var(--chalk);border-radius:24px;padding:30px 28px 26px;box-shadow:var(--shadow)}
+.hero::before{content:"";position:absolute;inset:14px;border:2px solid rgba(234,245,238,.28);border-radius:16px;pointer-events:none}
+.hero::after{content:"";position:absolute;right:-70px;top:50%;transform:translateY(-50%);width:260px;height:260px;
+  border:2px solid rgba(234,245,238,.28);border-radius:50%;pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(234,245,238,.14);border:1px solid rgba(234,245,238,.4);
+  padding:6px 12px;border-radius:999px;font-size:.82rem;font-weight:600}
+.badge .dot{width:9px;height:9px;border-radius:50%;background:#ffc46b;flex:none}
+h1{font-family:"Archivo",sans-serif;font-weight:900;letter-spacing:-.02em;line-height:1.05;
+  font-size:clamp(1.9rem,5.2vw,3.1rem);margin:16px 0 10px;max-width:17ch}
+.hero p{margin:0;max-width:62ch;color:#d8ebdf;font-size:1.02rem}
+.hero-stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.hstat{background:rgba(10,35,25,.32);border:1px solid rgba(234,245,238,.25);border-radius:14px;padding:12px 16px;min-width:150px;flex:1}
+.hstat b{display:block;font-family:"IBM Plex Mono",monospace;font-size:1.55rem;line-height:1.1}
+.hstat span{font-size:.85rem;color:#cfe6d7}
+
+/* Nav */
+.nav{position:sticky;top:10px;z-index:20;display:flex;gap:6px;margin:18px 0 8px;padding:6px;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
+.nav a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-weight:700;font-size:.92rem;
+  padding:11px 6px;border-radius:999px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.nav a:hover{background:var(--surface2);color:var(--ink)}
+
+section{margin-top:34px;scroll-margin-top:84px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:6px}
+h2{font-family:"Archivo",sans-serif;font-weight:800;letter-spacing:-.015em;font-size:clamp(1.35rem,3.4vw,1.8rem);margin:0}
+.sec-head p{margin:0;color:var(--muted);flex-basis:100%}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+
+/* KPI cards */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px;margin-top:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.kpi h3{margin:0 0 4px;font-size:.98rem;font-family:"Archivo",sans-serif}
+.kpi .unit{color:var(--muted);font-size:.82rem;margin:0 0 12px}
+.kpi .gap{font-family:"IBM Plex Mono",monospace;font-size:1.9rem;font-weight:600;line-height:1}
+.kpi .gap small{font-size:.85rem;color:var(--muted)}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;margin-top:10px}
+.pill.high{background:var(--warn-soft);color:var(--warn)}
+.pill.med{background:var(--amber-soft);color:var(--amber)}
+.pill.low{background:var(--ok-soft);color:var(--ok)}
+.mini{margin-top:14px;display:grid;gap:7px}
+.mini .row{display:grid;grid-template-columns:60px 1fr 46px;align-items:center;gap:8px;font-size:.82rem;white-space:nowrap}
+.mini .track{height:10px;background:var(--surface2);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.mini .fill{height:100%;border-radius:99px}
+.mini .val{font-family:"IBM Plex Mono",monospace;text-align:right}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.sw.g{background:var(--girls)} .sw.b{background-color:var(--boys-soft);background-image:repeating-linear-gradient(45deg,var(--boys) 0 3px,transparent 3px 6px);border:1px solid var(--boys)}
+.mini .fill.g{background:var(--girls)}
+.mini .fill.b{background-color:var(--boys-soft);background-image:repeating-linear-gradient(45deg,var(--boys) 0 4px,transparent 4px 8px)}
+.howto{margin-top:16px}
+.howto h3{margin:0 0 10px;font-family:"Archivo",sans-serif;font-size:1.05rem}
+.howto ol{margin:0;padding-left:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px 22px;font-size:.93rem}
+.chart-title{font-family:"Archivo",sans-serif;font-size:1.08rem;margin:14px 0 0}
+
+/* Chart */
+.controls{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:end;margin:16px 0 4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 16px;font-weight:700;font-size:.92rem}
+.seg button[aria-pressed="true"]{background:var(--court);border-color:var(--court);color:#fff}
+.legend{display:flex;gap:18px;font-size:.9rem;font-weight:600;padding-bottom:8px}
+.chart-note{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+#chart{width:100%;height:auto;display:block;margin-top:8px}
+#chart text{font-family:"Public Sans",sans-serif;fill:var(--ink)}
+#chart .axis{font-family:"IBM Plex Mono",monospace;fill:var(--muted)}
+#chart .val{font-family:"IBM Plex Mono",monospace;font-weight:600}
+.finding{margin-top:16px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.finding b{font-family:"Archivo",sans-serif}
+
+/* Table */
+.table-wrap{margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+caption{text-align:left;font-weight:700;font-family:"Archivo",sans-serif;padding-bottom:10px}
+th,td{padding:11px 8px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+tbody th{font-family:"Archivo",sans-serif}
+td .sub,th .sub{display:block;color:var(--muted);font-size:.8rem;font-weight:500;margin-top:3px;text-transform:none;letter-spacing:0}
+.gapcell{font-family:"IBM Plex Mono",monospace;font-weight:600;display:block;margin-top:3px}
+.flag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;font-size:.74rem;font-weight:700;vertical-align:1px}
+.flag.high{background:var(--warn-soft);color:var(--warn)}
+.flag.med{background:var(--amber-soft);color:var(--amber)}
+.flag.low{background:var(--ok-soft);color:var(--ok)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:1px solid var(--court);background:var(--court);color:#fff;font-weight:700;border-radius:12px;padding:11px 18px}
+.btn.ghost{background:transparent;color:var(--court)}
+@media (prefers-color-scheme:dark){.btn.ghost{color:var(--ok);border-color:var(--ok)}}
+.btn:active{transform:translateY(1px)}
+
+/* Actions */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.action{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.action .top{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.action h3{margin:0;font-family:"Archivo",sans-serif;font-size:1.08rem;line-height:1.3}
+.action .evidence{color:var(--muted);margin:8px 0 4px;font-size:.93rem}
+.action ol{margin:10px 0;padding-left:20px;display:grid;gap:6px;font-size:.95rem}
+.action .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px;font-size:.87rem}
+.action .meta div{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.action .meta span{display:block;color:var(--muted);font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.action .btn{margin-top:auto;align-self:flex-start}
+.action .btn[aria-pressed="true"]{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.planbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px;
+  background:var(--court2);color:var(--chalk);border-radius:var(--radius);padding:16px 20px}
+.planbar p{margin:0;font-weight:600}
+.planbar .btn{background:#fff;color:var(--court2);border-color:#fff}
+
+/* Form */
+.form-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-top:16px;align-items:start}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px;background:var(--surface2)}
+legend{font-family:"Archivo",sans-serif;font-weight:800;padding:0 8px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:grid;gap:5px}
+.field.full{grid-column:1/-1}
+label{font-weight:600;font-size:.9rem}
+label .hint{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+input,select{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+input[type="range"]{padding:0;accent-color:var(--girls)}
+.range-out{font-family:"IBM Plex Mono",monospace;font-weight:600}
+.safety{display:flex;gap:10px;background:var(--girls-soft);border-radius:12px;padding:13px 15px;font-size:.92rem;margin-bottom:14px}
+.safety svg{flex:none;margin-top:2px}
+.error{display:none;background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:13px 15px;font-weight:600;margin-bottom:14px}
+.error.show{display:block}
+.result h3{margin:0 0 8px;font-family:"Archivo",sans-serif}
+.result .empty{color:var(--muted);margin:0}
+.result ul{margin:10px 0;padding-left:20px;display:grid;gap:7px}
+.obs-list{display:grid;gap:8px;margin-top:14px}
+.obs{border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:.9rem;background:var(--surface2)}
+
+/* Measures */
+.measures{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px}
+.measure{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.measure h3{margin:0 0 8px;font-family:"Archivo",sans-serif;font-size:1rem}
+.measure p{margin:0 0 10px;color:var(--muted);font-size:.92rem}
+.measure .target{font-size:.88rem;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.measure .target b{color:var(--ok)}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.rule{border:1px dashed var(--line);border-radius:var(--radius);padding:16px 18px;font-size:.93rem}
+.rule b{font-family:"Archivo",sans-serif;display:block;margin-bottom:4px}
+footer{margin-top:40px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:16px}
+
+@media (max-width:900px){
+  .kpis,.measures{grid-template-columns:1fr 1fr}
+  .actions,.form-grid{grid-template-columns:1fr}
+  .rules{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:12px 12px 48px}
+  .hero{padding:24px 20px 20px}
+  .hstat{min-width:calc(50% - 6px)}
+  .kpis,.measures{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr}
+  .card{padding:16px}
+  .nav a{font-size:.85rem;padding:11px 2px}
+  /* Table becomes stacked rows — no sideways scrolling */
+  table,thead,tbody,tr,th,td{display:block}
+  thead{position:absolute;left:-9999px}
+  tbody tr{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;background:var(--surface2)}
+  tbody th{border:0;padding:0 0 8px;font-size:1.02rem}
+  td{border:0;padding:5px 0;display:flex;justify-content:space-between;gap:16px;text-align:right}
+  td::before{content:attr(data-label);color:var(--muted);font-weight:600;text-align:left}
+  td .sub{display:inline;margin-left:6px}
+}
+@media print{
+  .nav,.toolbar,.planbar .btn,.action .btn{display:none}
+  body{background:#fff}
+  .card,.kpi,.action{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="badge"><span class="dot"></span> Simulated aggregate sample data — no individual students</span>
+    <h1>Who gets space, kit, time and a turn to lead?</h1>
+    <p>A teacher-facing equity check for PE. It compares girls and boys, grade by grade, on playground space, equipment, active time, leadership roles and competition places — then turns every gap into one practical action to try next.</p>
+    <div class="hero-stats" id="heroStats"></div>
+  </header>
+
+  <nav class="nav" aria-label="Sections">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#actions">Actions</a>
+    <a href="#observe">Add observation</a>
+    <a href="#measures">Measures &amp; safety</a>
+  </nav>
+
+  <section id="dashboard">
+    <div class="sec-head">
+      <h2>Equity dashboard</h2>
+      <p id="sampleLine"></p>
+    </div>
+
+    <div class="card howto">
+      <h3>How to read this dashboard</h3>
+      <ol>
+        <li><strong>Every view names its measure and grade.</strong> Cards summarise Grades 6–9 overall; the chart and table break each measure down grade by grade.</li>
+        <li><strong>Solid bars are girls, striped bars are boys</strong> — and every bar and row is also labelled in words with its percentage, so nothing depends on colour alone. On share measures, the dashed line marks an equal 50% share.</li>
+        <li><strong>The gap is in percentage points</strong> (for example, 70% minus 30% is a 40-point gap), with a severity word — large, moderate or small — beside it.</li>
+        <li><strong>A difference is a prompt to look closer, not proof of its cause.</strong> These are simulated group totals only: students are never named or ranked.</li>
+      </ol>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="controls">
+        <div class="seg" id="measureSeg" role="group" aria-label="Choose a measure"></div>
+        <div class="legend">
+          <span><span class="sw g"></span>Girls (solid)</span>
+          <span><span class="sw b"></span>Boys (striped)</span>
+        </div>
+      </div>
+      <h3 class="chart-title" id="chartTitle"></h3>
+      <div id="chartBox"></div>
+      <p class="chart-note" id="chartNote"></p>
+      <div class="finding" id="finding" aria-live="polite"></div>
+    </div>
+
+    <div class="card table-wrap">
+      <table id="dataTable"></table>
+      <div class="toolbar">
+        <button class="btn ghost" id="csvBtn" type="button">Download table as CSV</button>
+        <button class="btn ghost" id="resetBtn" type="button">Reset to sample data</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="actions">
+    <div class="sec-head">
+      <h2>From gap to action</h2>
+      <p>One practical move for each gap, with an owner, a start point and a way to check whether it worked. Add the ones your team will try to the plan.</p>
+    </div>
+    <div class="actions" id="actionCards"></div>
+    <div class="planbar">
+      <p id="planCount">No actions in the plan yet.</p>
+      <button class="btn" id="copyPlanBtn" type="button">Copy action plan</button>
+    </div>
+  </section>
+
+  <section id="observe">
+    <div class="sec-head">
+      <h2>Add a class observation</h2>
+      <p>Record one PE period as group totals only. The dashboard, table and gaps update straight away.</p>
+    </div>
+    <div class="form-grid">
+      <form class="card" id="obsForm" novalidate>
+        <div class="safety">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><strong>Aggregate only.</strong> There is deliberately no field for a student&rsquo;s name, photo or ID. If fewer than 5 girls or 5 boys are present, the observation is not added — small groups are suppressed so nobody can be singled out.</span>
+        </div>
+        <div class="error" id="formError" role="alert"></div>
+
+        <fieldset>
+          <legend>Class</legend>
+          <div class="fields">
+            <div class="field">
+              <label for="fDate">Date</label>
+              <input type="date" id="fDate" required>
+            </div>
+            <div class="field">
+              <label for="fGrade">Grade</label>
+              <select id="fGrade">
+                <option value="6">Grade 6</option><option value="7">Grade 7</option>
+                <option value="8" selected>Grade 8</option><option value="9">Grade 9</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fSection">Section</label>
+              <select id="fSection"><option>A</option><option>B</option><option>C</option></select>
+            </div>
+            <div class="field">
+              <label for="fPeriod">Period length (minutes)</label>
+              <input type="number" id="fPeriod" value="40" min="10" max="120" step="5" required>
+            </div>
+            <div class="field">
+              <label for="fGirlsPresent">Girls present <span class="hint">Group total only</span></label>
+              <input type="number" id="fGirlsPresent" value="22" min="0" max="80" required>
+            </div>
+            <div class="field">
+              <label for="fBoysPresent">Boys present <span class="hint">Group total only</span></label>
+              <input type="number" id="fBoysPresent" value="25" min="0" max="80" required>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>What you observed</legend>
+          <div class="fields">
+            <div class="field full">
+              <label for="fSpace">Main-court space used by girls: <span class="range-out" id="spaceOut">35%</span>
+                <span class="hint">Estimate the share of the main play area girls occupied during the main activity. Boys&rsquo; share is the remainder.</span></label>
+              <input type="range" id="fSpace" min="0" max="100" step="1" value="35">
+            </div>
+            <div class="field">
+              <label for="fEquipG">Equipment sets used by girls <span class="hint">Balls, bats, rackets in use</span></label>
+              <input type="number" id="fEquipG" value="6" min="0" max="100" required>
+            </div>
+            <div class="field">
+              <label for="fEquipB">Equipment sets used by boys</label>
+              <input type="number" id="fEquipB" value="11" min="0" max="100" required>
+            </div>
+            <div class="field">
+              <label for="fActiveG">Avg. active minutes — girls <span class="hint">Moving, not waiting or watching</span></label>
+              <input type="number" id="fActiveG" value="21" min="0" max="120" required>
+            </div>
+            <div class="field">
+              <label for="fActiveB">Avg. active minutes — boys</label>
+              <input type="number" id="fActiveB" value="28" min="0" max="120" required>
+            </div>
+            <div class="field">
+              <label for="fLeadG">Leadership roles held by girls <span class="hint">Captain, referee, demo, scorer</span></label>
+              <input type="number" id="fLeadG" value="2" min="0" max="50" required>
+            </div>
+            <div class="field">
+              <label for="fLeadB">Leadership roles held by boys</label>
+              <input type="number" id="fLeadB" value="6" min="0" max="50" required>
+            </div>
+            <div class="field">
+              <label for="fCompG">Competition places taken by girls <span class="hint">Entries / squad places this term</span></label>
+              <input type="number" id="fCompG" value="7" min="0" max="200" required>
+            </div>
+            <div class="field">
+              <label for="fCompB">Competition places taken by boys</label>
+              <input type="number" id="fCompB" value="13" min="0" max="200" required>
+            </div>
+          </div>
+        </fieldset>
+
+        <button class="btn" type="submit" style="width:100%">Add to dashboard</button>
+      </form>
+
+      <div class="card result" aria-live="polite">
+        <h3>Observation result</h3>
+        <div id="resultBox"><p class="empty">Nothing added yet. Submit the form and the gaps for that class — plus the first action to try — will appear here.</p></div>
+        <div class="obs-list" id="obsList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="measures">
+    <div class="sec-head">
+      <h2>Measures &amp; safety rules</h2>
+      <p>Defined before any data was collected, so every teacher counts the same thing the same way.</p>
+    </div>
+    <div class="measures" id="measureCards"></div>
+    <div class="rules">
+      <div class="rule"><b>Aggregate, never individual</b>Only group totals by grade and gender are recorded. No names, photos, IDs or fitness scores.</div>
+      <div class="rule"><b>Small groups suppressed</b>Any group under 5 students is left out of the dashboard, so a result can never point to one child.</div>
+      <div class="rule"><b>Simulated sample data</b>The starting numbers are invented for this prototype, modelled on a 4-grade observation week. Replace them with real aggregate counts before drawing conclusions about a real school.</div>
+    </div>
+  </section>
+
+  <footer id="footNote"></footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- Simulated aggregate sample data (single source of truth) ---------- */
+/* space / equip / lead / comp = girls' and boys' share of the total (%).
+   active = % of the PE period spent actively moving (each group separately). */
+var SAMPLE = [
+  {grade:6, girls:48, boys:52, periods:4, space:[42,58], equip:[44,56], active:[64,72], lead:[38,62], comp:[42,58]},
+  {grade:7, girls:46, boys:54, periods:4, space:[38,62], equip:[40,60], active:[58,71], lead:[34,66], comp:[38,62]},
+  {grade:8, girls:44, boys:50, periods:4, space:[33,67], equip:[36,64], active:[51,69], lead:[29,71], comp:[34,66]},
+  {grade:9, girls:42, boys:48, periods:4, space:[29,71], equip:[32,68], active:[46,66], lead:[24,76], comp:[30,70]}
+];
+var MEASURES = [
+  {key:"space", name:"Playground space", unit:"Share of main-court area", parity:50,
+   def:"Share of the main play area each group occupied during the main activity, estimated at three points in the period and averaged.",
+   target:"Close to 50 / 50, in line with who is present."},
+  {key:"equip", name:"Equipment access", unit:"Share of equipment sets in use", parity:50,
+   def:"Balls, bats and rackets actually in use by each group, counted once mid-period — not what was issued from the store.",
+   target:"Close to 50 / 50, in line with who is present."},
+  {key:"active", name:"Activity time", unit:"% of period actively moving", parity:null,
+   def:"Average minutes each group spent moving rather than waiting, queuing or watching, as a percentage of the period.",
+   target:"Both groups high, and within 5 points of each other."},
+  {key:"lead", name:"Leadership roles", unit:"Share of captain / referee / demo roles", parity:50,
+   def:"Captain, referee, scorer and demonstration roles held by each group across the observed periods.",
+   target:"Close to 50 / 50 over a two-week rotation."},
+  {key:"comp", name:"Competitions", unit:"Share of competition entries / places", parity:50,
+   def:"Share of inter-house and inter-school competition entries and squad places taken by each group across the term.",
+   target:"Close to 50 / 50, in line with who is present and interested."}
+];
+var ACTIONS = [
+  {key:"lead", title:"Rotate leadership on a visible roster",
+   steps:["Publish a two-week roster: every period has a girl and a boy as co-captains, plus a rotating referee and demonstrator.",
+          "Pick demonstrators from the roster, not from volunteers with hands up first.",
+          "Tally roles at the end of each period on the observation form."],
+   owner:"PE teacher", start:"Next period", check:"Girls hold at least 40% of roles within 2 weeks, then 50%."},
+  {key:"space", title:"Zone the court and rotate the main area",
+   steps:["Split the ground into marked zones and rotate groups through the main court on a timer, instead of first-come occupation.",
+          "Run two smaller-sided games in parallel so the main court is not the only place to play.",
+          "Re-observe space share in the same grades after one week."],
+   owner:"PE teacher + class captains", start:"This week", check:"Girls' space share rises toward their share of students present."},
+  {key:"comp", title:"Open competition places beyond the usual squad",
+   steps:["Publish every competition's entry list and selection criteria in advance, so places are not filled by habit or by who asks first.",
+          "Hold open trials and rotate a share of squad places each term, tracking entries by grade and gender in aggregate.",
+          "Ask students who did not enter what stopped them — timing, kit, confidence or not hearing about it — before assuming interest is the reason."],
+   owner:"PE teacher", start:"Next competition", check:"Girls take at least 40% of competition places next term, moving toward their share of students present."},
+  {key:"equip", title:"Issue kit by group, not first-come",
+   steps:["Count equipment sets per group before the period and issue equal sets to each group.",
+          "Keep a spare set at the side so a broken or lost ball does not end one group's game.",
+          "Count sets actually in use mid-period, not just issued."],
+   owner:"PE teacher / store in-charge", start:"Next period", check:"Equipment share within 10 points of 50 / 50."},
+  {key:"active", title:"Cut waiting time with parallel stations",
+   steps:["Replace single long queues with 3–4 parallel stations or small-sided games so more students move at once.",
+          "Time how long each group waits during drills; shorten explanations and demo once, briefly.",
+          "Offer a choice of two activities at one station each week and note take-up by group."],
+   owner:"PE teacher", start:"This week", check:"Active-time gap under 5 points, with both groups above 60%."}
+];
+
+var data = JSON.parse(JSON.stringify(SAMPLE));
+var observations = [];
+var plan = {};
+var currentMeasure = "lead";
+
+/* ---------- Helpers ---------- */
+function $(id){return document.getElementById(id);}
+function avg(rows,key,idx){
+  var w=0,s=0;
+  rows.forEach(function(r){s+=r[key][idx]*r.periods;w+=r.periods;});
+  return s/w;
+}
+function gapOf(rows,key){return Math.abs(avg(rows,key,1)-avg(rows,key,0));}
+function fmt(n){return (Math.round(n*10)/10).toString().replace(/\.0$/,"");}
+function severity(gap){return gap>=20?["high","Large gap"]:gap>=10?["med","Moderate gap"]:["low","Small gap"];}
+function measureByKey(k){return MEASURES.filter(function(m){return m.key===k;})[0];}
+function totalPeriods(){return data.reduce(function(s,r){return s+r.periods;},0);}
+function totalStudents(){return data.reduce(function(s,r){return s+r.girls+r.boys;},0);}
+
+/* ---------- Hero + KPI cards ---------- */
+function renderSummary(){
+  var worst = MEASURES.slice().sort(function(a,b){return gapOf(data,b.key)-gapOf(data,a.key);})[0];
+  var g9 = data.filter(function(r){return r.grade===9;})[0];
+  $("heroStats").innerHTML =
+    '<div class="hstat"><b>'+fmt(gapOf(data,worst.key))+' pts</b><span>Largest gap: '+worst.name.toLowerCase()+' (girls vs boys)</span></div>'+
+    '<div class="hstat"><b>'+fmt(g9.lead[0])+'%</b><span>of Grade 9 leadership roles held by girls</span></div>'+
+    '<div class="hstat"><b>'+totalPeriods()+' periods</b><span>observed across Grades 6–9, '+totalStudents()+' students in aggregate</span></div>';
+
+  $("sampleLine").textContent = "Simulated sample: "+totalPeriods()+" observed PE periods across Grades 6–9 ("+
+    totalStudents()+" students counted in aggregate). Gaps are in percentage points.";
+
+  $("kpis").innerHTML = MEASURES.map(function(m){
+    var g=avg(data,m.key,0), b=avg(data,m.key,1), gap=Math.abs(b-g), sev=severity(gap);
+    return '<article class="kpi"><h3>'+m.name+'</h3><p class="unit">'+m.unit+' · Grades 6–9 overall</p>'+
+      '<div class="gap">'+fmt(gap)+' <small>pt gap</small></div>'+
+      '<span class="pill '+sev[0]+'">'+sev[1]+'</span>'+
+      '<div class="mini">'+
+        '<div class="row"><span><span class="sw g"></span>Girls</span><div class="track"><div class="fill g" style="width:'+g+'%"></div></div><span class="val">'+fmt(g)+'%</span></div>'+
+        '<div class="row"><span><span class="sw b"></span>Boys</span><div class="track"><div class="fill b" style="width:'+b+'%"></div></div><span class="val">'+fmt(b)+'%</span></div>'+
+      '</div></article>';
+  }).join("");
+
+  $("footNote").textContent = "PE Inclusion Prototype — Team Thunderbolt. Prototype built on simulated aggregate data; "+
+    "observations added here stay in this session only and are not saved or sent anywhere.";
+}
+
+/* ---------- Chart (hand-authored SVG, zero baseline, 0–100% domain) ---------- */
+function renderChart(){
+  var m = measureByKey(currentMeasure);
+  $("chartTitle").textContent = m.name+" by grade — girls vs boys";
+  var narrow = window.innerWidth < 620;
+  var W=narrow?430:860, rowH=narrow?82:74, top=34, left=narrow?66:86, right=narrow?96:118, plotW=W-left-right;
+  var H=top+data.length*rowH+44;
+  function x(v){return left+plotW*v/100;}
+  var s='<svg id="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar chart: '+m.name+' for girls (solid bars) and boys (striped bars) in Grades 6 to 9">'+
+    '<defs><pattern id="boysStripes" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">'+
+    '<rect width="8" height="8" fill="var(--boys-soft)"/><rect width="4" height="8" fill="var(--boys)"/></pattern></defs>';
+  [0,25,50,75,100].forEach(function(t){
+    s+='<line x1="'+x(t)+'" y1="'+(top-8)+'" x2="'+x(t)+'" y2="'+(H-40)+'" stroke="var(--line)" stroke-width="1"/>';
+    s+='<text class="axis" x="'+x(t)+'" y="'+(H-18)+'" font-size="13" text-anchor="middle">'+t+'%</text>';
+  });
+  if(m.parity!==null){
+    s+='<line x1="'+x(m.parity)+'" y1="'+(top-14)+'" x2="'+x(m.parity)+'" y2="'+(H-40)+'" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="5 4"/>';
+    s+='<text x="'+x(m.parity)+'" y="'+(top-20)+'" font-size="13" font-weight="700" text-anchor="middle">Equal share (50%)</text>';
+  }
+  data.forEach(function(r,i){
+    var y=top+i*rowH, g=r[m.key][0], b=r[m.key][1];
+    s+='<text x="'+(left-12)+'" y="'+(y+30)+'" font-size="15" font-weight="700" text-anchor="end">Grade '+r.grade+'</text>';
+    s+='<rect x="'+left+'" y="'+y+'" width="'+(plotW*g/100)+'" height="20" rx="5" fill="var(--girls)"><title>Grade '+r.grade+' girls: '+fmt(g)+'%</title></rect>';
+    s+='<text class="val" x="'+(x(g)+8)+'" y="'+(y+15)+'" font-size="14">Girls '+fmt(g)+'%</text>';
+    s+='<rect x="'+left+'" y="'+(y+26)+'" width="'+(plotW*b/100)+'" height="20" rx="5" fill="url(#boysStripes)" stroke="var(--boys)"><title>Grade '+r.grade+' boys: '+fmt(b)+'%</title></rect>';
+    s+='<text class="val" x="'+(x(b)+8)+'" y="'+(y+41)+'" font-size="14">Boys '+fmt(b)+'%</text>';
+    s+='<text x="'+left+'" y="'+(y+64)+'" font-size="12.5" fill="var(--muted)">Grade '+r.grade+' gap: '+fmt(Math.abs(b-g))+' pts ('+(g<b?'girls lower':g>b?'boys lower':'equal')+')</text>';
+  });
+  s+='</svg>';
+  $("chartBox").innerHTML=s;
+  $("chartNote").textContent = m.name+" — "+m.unit.toLowerCase()+". "+m.def;
+
+  var byGap=data.slice().sort(function(a,b){
+    return Math.abs(a[m.key][1]-a[m.key][0])-Math.abs(b[m.key][1]-b[m.key][0]);});
+  var narrow=byGap[0], wide=byGap[byGap.length-1];
+  var gAvg=avg(data,m.key,0), bAvg=avg(data,m.key,1);
+  var trend = Math.abs(data[data.length-1][m.key][1]-data[data.length-1][m.key][0]) >
+              Math.abs(data[0][m.key][1]-data[0][m.key][0])
+    ? ", so the gap is larger in Grade 9 than in Grade 6." : ".";
+  $("finding").innerHTML = "<b>What this shows:</b> across Grades 6–9, girls average "+fmt(gAvg)+"% and boys "+fmt(bAvg)+
+    "% on "+m.name.toLowerCase()+" — a "+fmt(Math.abs(bAvg-gAvg))+"-point gap. It is widest in Grade "+wide.grade+
+    " ("+fmt(Math.abs(wide[m.key][1]-wide[m.key][0]))+" pts) and narrowest in Grade "+narrow.grade+
+    " ("+fmt(Math.abs(narrow[m.key][1]-narrow[m.key][0]))+" pts)"+trend+
+    " A gap like this shows where to look closer; on its own it does not prove why the difference happens.";
+}
+
+/* ---------- Table ---------- */
+function renderTable(){
+  var head='<caption>All measures by grade — girls vs boys (simulated aggregate sample'+
+    (observations.length?", updated with "+observations.length+" added observation"+(observations.length>1?"s":""):"")+')</caption>'+
+    '<thead><tr><th scope="col">Grade</th>'+MEASURES.map(function(m){
+      return '<th scope="col">'+m.name+'<span class="sub">girls / boys · gap</span></th>';}).join("")+'</tr></thead>';
+  var body='<tbody>'+data.map(function(r){
+    return '<tr><th scope="row">Grade '+r.grade+'<span class="sub">'+r.girls+' girls · '+r.boys+' boys · '+r.periods+' periods</span></th>'+
+      MEASURES.map(function(m){
+        var g=r[m.key][0], b=r[m.key][1], gap=Math.abs(b-g), sev=severity(gap);
+        return '<td data-label="'+m.name+'"><span>Girls '+fmt(g)+'% · Boys '+fmt(b)+'%</span>'+
+          '<span class="gapcell">'+fmt(gap)+' pts</span><span class="flag '+sev[0]+'">'+sev[1]+'</span></td>';
+      }).join("")+'</tr>';
+  }).join("")+'</tbody>';
+  $("dataTable").innerHTML=head+body;
+}
+
+/* ---------- Actions ---------- */
+function renderActions(){
+  $("actionCards").innerHTML = ACTIONS.map(function(a){
+    var m=measureByKey(a.key), g=avg(data,a.key,0), b=avg(data,a.key,1), gap=Math.abs(b-g), sev=severity(gap);
+    var inPlan=!!plan[a.key];
+    return '<article class="action"><div class="top"><h3>'+a.title+'</h3><span class="pill '+sev[0]+'" style="margin:0">'+sev[1]+'</span></div>'+
+      '<p class="evidence"><strong>'+m.name+':</strong> girls '+fmt(g)+'% vs boys '+fmt(b)+'% — a '+fmt(gap)+'-point gap across Grades 6–9.</p>'+
+      '<ol>'+a.steps.map(function(st){return '<li>'+st+'</li>';}).join("")+'</ol>'+
+      '<div class="meta"><div><span>Owner</span>'+a.owner+'</div><div><span>Start</span>'+a.start+'</div>'+
+      '<div style="grid-column:1/-1"><span>Check it worked</span>'+a.check+'</div></div>'+
+      '<button class="btn ghost" type="button" data-action="'+a.key+'" aria-pressed="'+inPlan+'">'+
+      (inPlan?"✓ In the plan — tap to remove":"Add to plan")+'</button></article>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-action]"),function(btn){
+    btn.addEventListener("click",function(){
+      var k=btn.getAttribute("data-action");
+      if(plan[k]){delete plan[k];}else{plan[k]=true;}
+      renderActions();
+    });
+  });
+  var n=Object.keys(plan).length;
+  $("planCount").textContent = n===0 ? "No actions in the plan yet." :
+    n+" action"+(n>1?"s":"")+" in the plan: "+ACTIONS.filter(function(a){return plan[a.key];})
+      .map(function(a){return a.title;}).join("; ")+".";
+}
+
+/* ---------- Measure cards ---------- */
+function renderMeasures(){
+  $("measureCards").innerHTML = MEASURES.map(function(m){
+    return '<article class="measure"><h3>'+m.name+'</h3><p>'+m.def+'</p>'+
+      '<div class="target">Unit: '+m.unit+'.<br><b>Fair looks like:</b> '+m.target+'</div></article>';
+  }).join("");
+}
+
+/* ---------- Measure selector ---------- */
+function renderSeg(){
+  $("measureSeg").innerHTML = MEASURES.map(function(m){
+    return '<button type="button" data-measure="'+m.key+'" aria-pressed="'+(m.key===currentMeasure)+'">'+m.name+'</button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-measure]"),function(btn){
+    btn.addEventListener("click",function(){
+      currentMeasure=btn.getAttribute("data-measure");
+      renderSeg(); renderChart();
+    });
+  });
+}
+
+function renderAll(){renderSummary();renderSeg();renderChart();renderTable();renderActions();renderMeasures();}
+
+/* ---------- Observation form ---------- */
+function num(id){return parseFloat($(id).value);}
+function showError(msg){
+  var e=$("formError");
+  if(msg){e.textContent=msg;e.classList.add("show");e.scrollIntoView({block:"nearest"});}
+  else{e.textContent="";e.classList.remove("show");}
+}
+$("fSpace").addEventListener("input",function(){$("spaceOut").textContent=this.value+"%";});
+$("fDate").value = new Date().toISOString().slice(0,10);
+
+$("obsForm").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var grade=parseInt($("fGrade").value,10), section=$("fSection").value, date=$("fDate").value;
+  var period=num("fPeriod"), gp=num("fGirlsPresent"), bp=num("fBoysPresent");
+  var spaceG=num("fSpace"), eqG=num("fEquipG"), eqB=num("fEquipB");
+  var actG=num("fActiveG"), actB=num("fActiveB"), leadG=num("fLeadG"), leadB=num("fLeadB");
+  var compG=num("fCompG"), compB=num("fCompB");
+
+  if(!date){return showError("Please choose the date of the observation.");}
+  if([period,gp,bp,eqG,eqB,actG,actB,leadG,leadB,compG,compB].some(function(v){return isNaN(v)||v<0;})){
+    return showError("Please fill every count with a number of 0 or more.");}
+  if(gp<5||bp<5){
+    return showError("Not added: fewer than 5 girls or 5 boys present. Small groups are suppressed so no result can single out a student. Combine this class with another section and record the combined totals instead.");}
+  if(eqG+eqB===0){return showError("Equipment counts are both zero — count the sets actually in use, or check the numbers.");}
+  if(leadG+leadB===0){return showError("Leadership roles are both zero — count captain, referee, scorer and demo roles for the period.");}
+  if(compG+compB===0){return showError("Competition places are both zero — count this term's entries / squad places, or check the numbers.");}
+  if(actG>period||actB>period){return showError("Active minutes cannot be more than the period length ("+period+" minutes).");}
+  showError("");
+
+  var obs={
+    grade:grade, section:section, date:date, girls:gp, boys:bp,
+    space:[spaceG,100-spaceG],
+    equip:[100*eqG/(eqG+eqB),100*eqB/(eqG+eqB)],
+    active:[100*actG/period,100*actB/period],
+    lead:[100*leadG/(leadG+leadB),100*leadB/(leadG+leadB)],
+    comp:[100*compG/(compG+compB),100*compB/(compG+compB)]
+  };
+  observations.push(obs);
+
+  /* Fold the new period into that grade's average (weighted by periods). */
+  var row=data.filter(function(r){return r.grade===grade;})[0];
+  MEASURES.forEach(function(m){
+    [0,1].forEach(function(i){
+      row[m.key][i]=(row[m.key][i]*row.periods+obs[m.key][i])/(row.periods+1);
+    });
+  });
+  row.periods+=1;
+  renderAll();
+
+  var lines=MEASURES.map(function(m){
+    var gap=Math.abs(obs[m.key][1]-obs[m.key][0]), sev=severity(gap);
+    return {m:m,gap:gap,sev:sev,
+      html:"<li><strong>"+m.name+":</strong> girls "+fmt(obs[m.key][0])+"% vs boys "+fmt(obs[m.key][1])+
+        "% — "+fmt(gap)+" pt gap ("+sev[1].toLowerCase()+")</li>"};
+  });
+  var worst=lines.slice().sort(function(a,b){return b.gap-a.gap;})[0];
+  var action=ACTIONS.filter(function(a){return a.key===worst.m.key;})[0];
+  $("resultBox").innerHTML="<p><strong>Grade "+grade+"-"+section+"</strong> on "+date+" added to the dashboard ("+
+    gp+" girls, "+bp+" boys present, aggregate only).</p><ul>"+
+    lines.map(function(l){return l.html;}).join("")+"</ul>"+
+    "<p><strong>First action to try:</strong> "+action.title.toLowerCase()+" — "+action.check+"</p>";
+  $("obsList").innerHTML=observations.map(function(o,i){
+    return '<div class="obs">Observation '+(i+1)+': Grade '+o.grade+'-'+o.section+', '+o.date+
+      ' — '+o.girls+' girls / '+o.boys+' boys present</div>';
+  }).join("");
+  $("resultBox").scrollIntoView({block:"nearest"});
+});
+
+/* ---------- Export / reset / copy ---------- */
+$("csvBtn").addEventListener("click",function(){
+  var rows=[["Grade","Girls present (aggregate)","Boys present (aggregate)","Periods observed"].concat(
+    MEASURES.reduce(function(acc,m){return acc.concat([m.name+" girls %",m.name+" boys %",m.name+" gap pts"]);},[]))];
+  data.forEach(function(r){
+    var row=[r.grade,r.girls,r.boys,r.periods];
+    MEASURES.forEach(function(m){row.push(fmt(r[m.key][0]),fmt(r[m.key][1]),fmt(Math.abs(r[m.key][1]-r[m.key][0])));});
+    rows.push(row);
+  });
+  rows.push([]);rows.push(["Simulated aggregate sample data — PE Inclusion Prototype. No individual student data."]);
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="pe-equity-check.csv";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+});
+$("resetBtn").addEventListener("click",function(){
+  data=JSON.parse(JSON.stringify(SAMPLE));observations=[];
+  $("obsList").innerHTML="";
+  $("resultBox").innerHTML='<p class="empty">Sample data restored. Submit the form and the gaps for that class — plus the first action to try — will appear here.</p>';
+  renderAll();
+});
+$("copyPlanBtn").addEventListener("click",function(){
+  var chosen=ACTIONS.filter(function(a){return plan[a.key];});
+  var btn=this;
+  if(!chosen.length){btn.textContent="Add an action first";setTimeout(function(){btn.textContent="Copy action plan";},1800);return;}
+  var text="PE Equity Check — action plan (simulated aggregate sample data)\n\n"+chosen.map(function(a,i){
+    var m=measureByKey(a.key);
+    return (i+1)+". "+a.title+" ("+m.name+": girls "+fmt(avg(data,a.key,0))+"% vs boys "+fmt(avg(data,a.key,1))+"%)\n"+
+      a.steps.map(function(s){return "   - "+s;}).join("\n")+
+      "\n   Owner: "+a.owner+" | Start: "+a.start+"\n   Check: "+a.check;
+  }).join("\n\n");
+  function done(){btn.textContent="Copied ✓";setTimeout(function(){btn.textContent="Copy action plan";},1800);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback();});
+  }else{fallback();}
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done();}catch(e){btn.textContent="Copy not available";}
+    ta.remove();
+  }
+});
+
+var resizeTimer;
+window.addEventListener("resize",function(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(renderChart,150);
+});
+renderAll();
+</script>
+</body>
+</html>
